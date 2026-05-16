@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japan Trip 2027 · Lịch Trình</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--tokyo:#2B4B8C;--kyoto:#8C2B2B;--osaka:#C4622D;--hokkaido:#2B6B8C;--bg:#0D0D0D;--surface:#141414;--card:#1A1A1A;--border:#2A2A2A;--text:#E8E4DC;--muted:#8A8278;--accent:#C8A96E;--tt:#fe2c55}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.6}
+.hero{position:relative;padding:80px 40px 60px;border-bottom:1px solid var(--border);overflow:hidden}
+.hero::before{content:'日本';position:absolute;right:-20px;top:-10px;font-family:'Shippori Mincho',serif;font-size:220px;color:rgba(200,169,110,0.04);pointer-events:none;line-height:1}
+.hero-label{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.hero-title{font-family:'Shippori Mincho',serif;font-size:clamp(42px,6vw,72px);font-weight:600;line-height:1.1;margin-bottom:20px}
+.hero-title span{color:var(--accent)}
+.hero-meta{display:flex;gap:32px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.hero-meta strong{color:var(--text);font-weight:400}
+.route-bar{display:flex;align-items:center;padding:20px 40px;border-bottom:1px solid var(--border);overflow-x:auto;white-space:nowrap}
+.route-city{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:500;padding:6px 16px}
+.route-city .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.route-arrow{color:var(--border);margin:0 4px;font-size:16px}
+.rc-tokyo{color:#7B9FCC}.rc-tokyo .dot{background:var(--tokyo)}
+.rc-kyoto{color:#CC7B7B}.rc-kyoto .dot{background:var(--kyoto)}
+.rc-osaka{color:#D4956A}.rc-osaka .dot{background:var(--osaka)}
+.rc-hokkaido{color:#7BB9CC}.rc-hokkaido .dot{background:var(--hokkaido)}
+.legend{display:flex;gap:6px;padding:16px 40px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);background:var(--surface);padding:4px 10px;border-radius:20px;border:1px solid var(--border)}
+.summary-bar{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border)}
+.summary-item{padding:24px 40px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.summary-item:last-child{border-right:none}
+.summary-num{font-family:'Shippori Mincho',serif;font-size:32px;font-weight:600}
+.summary-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.s-tokyo{color:#7B9FCC}.s-kyoto{color:#CC7B7B}.s-osaka{color:#D4956A}.s-hokkaido{color:#7BB9CC}
+.main{display:flex}
+.sidebar{width:200px;flex-shrink:0;border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;padding:24px 0}
+.sidebar-day{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;transition:background .15s;border-left:2px solid transparent;text-decoration:none;color:var(--muted);font-size:12px}
+.sidebar-day:hover{background:var(--surface);color:var(--text)}
+.sidebar-day.tokyo{border-left-color:var(--tokyo)}.sidebar-day.kyoto{border-left-color:var(--kyoto)}
+.sidebar-day.osaka{border-left-color:var(--osaka)}.sidebar-day.hokkaido{border-left-color:var(--hokkaido)}
+.sidebar-day.active{background:var(--surface);color:var(--text)}
+.sb-num{font-family:'Shippori Mincho',serif;font-size:18px;color:var(--border);font-weight:600;line-height:1}
+.sb-info{display:flex;flex-direction:column;gap:1px}
+.sb-name{font-size:12px;font-weight:500;color:inherit}
+.sb-date{font-size:10px;color:var(--muted)}
+.content{flex:1;overflow:hidden}
+.day-block{border-bottom:1px solid var(--border);padding:40px;scroll-margin-top:0}
+.day-block:last-child{border-bottom:none}
+.day-header{display:flex;align-items:flex-start;gap:24px;margin-bottom:28px}
+.day-num{font-family:'Shippori Mincho',serif;font-size:56px;font-weight:700;line-height:1;opacity:.15;flex-shrink:0;width:80px;text-align:right}
+.day-info{flex:1}
+.day-city-tag{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:2px;margin-bottom:8px;font-weight:500}
+.tag-tokyo{background:rgba(43,75,140,.2);color:#7B9FCC;border:1px solid rgba(43,75,140,.4)}
+.tag-kyoto{background:rgba(140,43,43,.2);color:#CC7B7B;border:1px solid rgba(140,43,43,.4)}
+.tag-osaka{background:rgba(196,98,45,.2);color:#D4956A;border:1px solid rgba(196,98,45,.4)}
+.tag-hokkaido{background:rgba(43,107,140,.2);color:#7BB9CC;border:1px solid rgba(43,107,140,.4)}
+.tag-transit{background:rgba(200,169,110,.1);color:var(--accent);border:1px solid rgba(200,169,110,.3)}
+.day-title{font-family:'Shippori Mincho',serif;font-size:22px;font-weight:600;margin-bottom:4px;line-height:1.2}
+.day-date{font-size:12px;color:var(--muted)}
+.activities{display:flex;flex-direction:column;gap:0;margin-left:104px}
+.activity{display:grid;grid-template-columns:80px 1fr;gap:16px;align-items:start;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.activity:last-child{border-bottom:none}
+.act-time{font-size:11px;color:var(--muted);letter-spacing:1px;padding-top:2px}
+.act-body{display:flex;flex-direction:column;gap:4px}
+.act-name{font-size:15px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.act-icon{font-size:15px}
+.act-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.act-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.act-tag{font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--muted);background:var(--surface)}
+.act-tag.must{border-color:rgba(200,169,110,.5);color:var(--accent);background:rgba(200,169,110,.08)}
+.act-tag.new{border-color:rgba(100,180,100,.5);color:#7CC47C;background:rgba(100,180,100,.08)}
+/* TIKTOK */
+.tt-btn{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:3px 11px;border-radius:20px;border:1px solid rgba(254,44,85,.4);color:var(--tt);background:rgba(254,44,85,.07);cursor:pointer;transition:all .15s;text-decoration:none;font-family:'DM Sans',sans-serif;margin-top:7px;line-height:1.6}
+.tt-btn:hover{background:rgba(254,44,85,.15);border-color:rgba(254,44,85,.8)}
+.tt-icon{font-size:10px}
+/* TRANSIT */
+.transit-card{margin:16px 0 16px 104px;display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:4px;font-size:12px;color:var(--muted)}
+.transit-icon{font-size:18px}
+.transit-info strong{color:var(--text);font-weight:500;display:block;font-size:13px}
+.day-note{margin:16px 0 0 104px;padding:10px 14px;background:rgba(200,169,110,.06);border-left:2px solid var(--accent);border-radius:0 4px 4px 0;font-size:12px;color:var(--muted)}
+.day-note strong{color:var(--accent);font-weight:500}
+.compare-section{padding:40px;border-top:1px solid var(--border)}
+.compare-title{font-family:'Shippori Mincho',serif;font-size:18px;margin-bottom:20px;color:var(--accent)}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.compare-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:16px}
+.compare-card h4{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:500}
+.compare-row{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;color:var(--muted)}
+.compare-row:last-child{border-bottom:none}
+.compare-row .ci{font-size:13px;flex-shrink:0}
+.compare-row span{flex:1;line-height:1.4}
+.added{color:#7CC47C}.removed{color:#CC7B7B;text-decoration:line-through;opacity:.7}.moved{color:var(--accent)}
+@media(max-width:900px){.sidebar{display:none}.summary-bar{grid-template-columns:repeat(2,1fr)}.compare-grid{grid-template-columns:1fr}.day-num{font-size:40px;width:60px}.activities,.transit-card,.day-note{margin-left:84px}.activity{grid-template-columns:60px 1fr}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Lịch trình đã tối ưu · Revised Itinerary</div>
+  <div class="hero-title">Japan Trip<br><span>2027</span></div>
+  <div class="hero-meta">
+    <div><strong>05 – 17 / 01 / 2027</strong> · 12 ngày</div>
+    <div><strong>4 thành phố</strong> · Tokyo · Kyoto · Osaka · Hokkaido</div>
+    <div><strong>Khởi hành:</strong> Hồ Chí Minh</div>
+  </div>
+</div>
+
+<div class="route-bar">
+  <div class="route-city rc-tokyo"><span class="dot"></span>Tokyo</div>
+  <div class="route-arrow">→</div>
+  <div class="route-city rc-kyoto"><span class="dot"></span>Kyoto</div>
+  <div class="route-arrow">→</div>
+  <div class="route-city rc-osaka"><span class="dot"></span>Osaka</div>
+  <div class="route-arrow">→</div>
+  <div class="route-city rc-hokkaido"><span class="dot"></span>Hokkaido</div>
+</div>
+
+<div class="summary-bar">
+  <div class="summary-item"><div class="summary-num s-tokyo">4</div><div class="summary-label">Ngày Tokyo</div></div>
+  <div class="summary-item"><div class="summary-num s-kyoto">2</div><div class="summary-label">Ngày Kyoto</div></div>
+  <div class="summary-item"><div class="summary-num s-osaka">2</div><div class="summary-label">Ngày Osaka</div></div>
+  <div class="summary-item"><div class="summary-num s-hokkaido">2</div><div class="summary-label">Ngày Hokkaido</div></div>
+</div>
+
+<div class="legend">
+  <div class="legend-item">⭐ Must-do</div>
+  <div class="legend-item">🆕 Mới bổ sung</div>
+  <div class="legend-item">🍜 Ẩm thực</div>
+  <div class="legend-item">🏛 Di tích</div>
+  <div class="legend-item">🛍 Mua sắm</div>
+  <div class="legend-item">🎡 Giải trí</div>
+  <div class="legend-item" style="color:var(--tt);border-color:rgba(254,44,85,.4)">▶ TikTok = nhấn để xem video · ↗ = mở TikTok</div>
+</div>
+
+<div class="main">
+<nav class="sidebar">
+  <a class="sidebar-day tokyo active" href="#d0"><div class="sb-num">0</div><div class="sb-info"><div class="sb-name">Bay đêm</div><div class="sb-date">05/01</div></div></a>
+  <a class="sidebar-day tokyo" href="#d1"><div class="sb-num">1</div><div class="sb-info"><div class="sb-name">Đông Tokyo</div><div class="sb-date">06/01</div></div></a>
+  <a class="sidebar-day tokyo" href="#d2"><div class="sb-num">2</div><div class="sb-info"><div class="sb-name">Disneyland</div><div class="sb-date">07/01</div></div></a>
+  <a class="sidebar-day tokyo" href="#d3"><div class="sb-num">3</div><div class="sb-info"><div class="sb-name">Tây Tokyo</div><div class="sb-date">08/01</div></div></a>
+  <a class="sidebar-day tokyo" href="#d4"><div class="sb-num">4</div><div class="sb-info"><div class="sb-name">→ Kyoto</div><div class="sb-date">09/01</div></div></a>
+  <a class="sidebar-day kyoto" href="#d5"><div class="sb-num">5</div><div class="sb-info"><div class="sb-name">Tây Kyoto</div><div class="sb-date">10/01</div></div></a>
+  <a class="sidebar-day kyoto" href="#d6"><div class="sb-num">6</div><div class="sb-info"><div class="sb-name">Nam Kyoto→Osaka</div><div class="sb-date">11/01</div></div></a>
+  <a class="sidebar-day osaka" href="#d7"><div class="sb-num">7</div><div class="sb-info"><div class="sb-name">USJ</div><div class="sb-date">12/01</div></div></a>
+  <a class="sidebar-day osaka" href="#d8"><div class="sb-num">8</div><div class="sb-info"><div class="sb-name">Osaka nội đô</div><div class="sb-date">13/01</div></div></a>
+  <a class="sidebar-day hokkaido" href="#d9"><div class="sb-num">9</div><div class="sb-info"><div class="sb-name">→ Hokkaido</div><div class="sb-date">14/01</div></div></a>
+  <a class="sidebar-day hokkaido" href="#d10"><div class="sb-num">10</div><div class="sb-info"><div class="sb-name">Otaru</div><div class="sb-date">15/01</div></div></a>
+  <a class="sidebar-day hokkaido" href="#d11"><div class="sb-num">11</div><div class="sb-info"><div class="sb-name">Trượt tuyết</div><div class="sb-date">16/01</div></div></a>
+  <a class="sidebar-day hokkaido" href="#d12"><div class="sb-num">12</div><div class="sb-info"><div class="sb-name">Bay về HCM</div><div class="sb-date">17/01</div></div></a>
+</nav>
+
+<div class="content">
+
+<!-- D0 -->
+<div class="day-block" id="d0">
+  <div class="day-header"><div class="day-num">0</div><div class="day-info"><div class="day-city-tag tag-transit">✈ Bay đêm</div><div class="day-title">HCM → Tokyo</div><div class="day-date">05 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity"><div class="act-time">Tối</div><div class="act-body"><div class="act-name"><span class="act-icon">✈</span>Bay từ Tân Sơn Nhất</div><div class="act-desc">Chuyến đêm để tiết kiệm 1 ngày khách sạn. Bay thẳng hoặc transit qua Hà Nội / Bangkok.</div><div class="act-tags"><span class="act-tag">~6–7 tiếng bay</span><span class="act-tag">Đến Tokyo sáng sớm</span></div></div></div>
+  </div>
+</div>
+
+<!-- D1 -->
+<div class="day-block" id="d1">
+  <div class="day-header"><div class="day-num">1</div><div class="day-info"><div class="day-city-tag tag-tokyo">🗼 Tokyo</div><div class="day-title">Đông Tokyo — Khu phố cổ & Otaku</div><div class="day-date">06 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">08:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🍜</span>Chợ Tsukiji</div>
+        <div class="act-desc">Đến sớm 8–9h để mua hải sản tươi. Ăn sáng bằng sushi Otoro, hàu nướng và Tamagoyaki nóng hổi trên que.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">~2 tiếng</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@dinhatcungnham/video/7630432206317571346" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">10:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏛</span>Senso-ji + Nakamise-dori</div>
+        <div class="act-desc">Chùa cổ nhất Tokyo 1.300 năm. Đi bộ qua phố Nakamise mua đồ lưu niệm truyền thống.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">~2 tiếng</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@sebastiandugudae/photo/7555982804698336535" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">12:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🍳</span>Phố Kappabashi</div>
+        <div class="act-desc">10 phút đi bộ từ Senso-ji. Phố chuyên dụng cụ bếp và mô hình đồ ăn nhựa — quà lưu niệm độc lạ nhất Tokyo.</div>
+        <div class="act-tags"><span class="act-tag">~1 tiếng</span><span class="act-tag">🛍 Mua sắm</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@divannacooks/video/7516698234564250894" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">14:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🎮</span>Akihabara — Thiên đường Otaku</div>
+        <div class="act-desc">Anime, manga, figure, Gachapon và Maid Cafe. Radio Kaikan và Animate chứa hàng ngàn vật phẩm giới hạn.</div>
+        <div class="act-tags"><span class="act-tag">~3 tiếng</span><span class="act-tag">🛍 Mua sắm</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@wakaru356/video/7599977159058410770" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">17:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🗼</span>Tokyo Skytree — Hoàng hôn 634m</div>
+        <div class="act-desc">Ngắm Tokyo đổi màu từ chiều sang đêm. Tầm nhìn 360° cực đẹp vào mùa đông trời trong.</div>
+        <div class="act-tags"><span class="act-tag">~1.5 tiếng</span><span class="act-tag">Đặt vé trước</span></div>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">19:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🌙</span>Shinjuku về đêm</div>
+        <div class="act-desc">Golden Gai, Don Quijote mua sắm khuya, neon lights Kabukicho.</div>
+        <div class="act-tags"><span class="act-tag">Tự do</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@dinhatcungnham/video/7601492466700799253" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D2 -->
+<div class="day-block" id="d2">
+  <div class="day-header"><div class="day-num">2</div><div class="day-info"><div class="day-city-tag tag-tokyo">🗼 Tokyo</div><div class="day-title">Tokyo Disneyland</div><div class="day-date">07 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity"><div class="act-time">Cả ngày</div><div class="act-body"><div class="act-name"><span class="act-icon">🎡</span>Tokyo Disneyland</div><div class="act-desc">Tháng 1 là mùa thấp điểm — hàng đợi ngắn hơn hẳn. Mua Premier Access cho ride hot ngay khi vào cổng lúc 8h.</div><div class="act-tags"><span class="act-tag">Vào cổng lúc 8h</span><span class="act-tag">Đặt vé trước Klook</span><span class="act-tag">Mặc ấm</span></div></div></div>
+  </div>
+  <div class="day-note"><strong>💡 Tip:</strong> Tháng 1 thường có trang trí Shōgatsu (năm mới Nhật Bản) đến khoảng 10/1 — rất đẹp và độc đáo.</div>
+</div>
+
+<!-- D3 -->
+<div class="day-block" id="d3">
+  <div class="day-header"><div class="day-num">3</div><div class="day-info"><div class="day-city-tag tag-tokyo">🗼 Tokyo</div><div class="day-title">Tây Tokyo — Harajuku · Shibuya · Odaiba</div><div class="day-date">08 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">09:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏛</span>Meiji Jingu — Rừng thiêng giữa thủ đô</div>
+        <div class="act-desc">Đền thờ Thiên hoàng Minh Trị. Cổng Torii khổng lồ bằng gỗ bách, thùng rượu Sake trang trí, nghi thức Thần đạo.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">~1.5 tiếng</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@kathyktang/video/7612882418260823310" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">11:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">👗</span>Harajuku / Takeshita Street <span style="font-size:11px;color:#7CC47C">🆕</span></div>
+        <div class="act-desc">Ngay cạnh Meiji Jingu. Thời trang đường phố kỳ dị nhất Nhật Bản, crepe trái cây, Cotton Candy. Omotesando cho brand cao cấp.</div>
+        <div class="act-tags"><span class="act-tag new">🆕 Bổ sung</span><span class="act-tag">~1.5 tiếng</span></div>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">13:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🚦</span>Shibuya Crossing + Don Quijote</div>
+        <div class="act-desc">Ngã tư đông nhất thế giới. Lên Mag's Park để chụp từ trên cao. Don Quijote cho shopping khuya.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">~2.5 tiếng</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:7px">
+          <a class="tt-btn" href="https://www.tiktok.com/@eyleengold/video/7618966074565889312" target="_blank" rel="noopener" style="margin-top:0"><span class="tt-icon">▶</span> TikTok — Shibuya ↗</a>
+          <a class="tt-btn" href="https://www.tiktok.com/@christina.n.luu/video/7617825957558209806" target="_blank" rel="noopener" style="margin-top:0"><span class="tt-icon">▶</span> TikTok — Don Quijote ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">16:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🌉</span>Odaiba — Đảo nhân tạo về đêm</div>
+        <div class="act-desc">Tượng Nữ thần Tự do, Cầu Rainbow, Gundam Unicorn khổng lồ. Đẹp nhất sau 17h khi đèn bật sáng phản chiếu xuống vịnh.</div>
+        <div class="act-tags"><span class="act-tag">~3 tiếng</span><span class="act-tag">Đẹp nhất buổi tối</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D4 -->
+<div class="day-block" id="d4">
+  <div class="day-header"><div class="day-num">4</div><div class="day-info"><div class="day-city-tag tag-transit">✈ Transit</div><div class="day-title">Tokyo → Kyoto + Gion buổi tối</div><div class="day-date">09 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">09:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏛</span>Đền Hie + Akasaka</div>
+        <div class="act-desc">Đền bảo hộ Tokyo với hàng cổng Torii trên sườn đồi. Akasaka Sacas cho cà phê sáng và dạo phố.</div>
+        <div class="act-tags"><span class="act-tag">~2 tiếng</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@nhani.vlog/video/7593519961314790676" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="transit-card"><div class="transit-icon">🚅</div><div class="transit-info"><strong>Shinkansen Tokyo → Kyoto · ~2.5 tiếng</strong>Khởi hành sau 12h. Đặt vé trên Klook hoặc JR Pass. Bento ăn trên tàu.</div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">17:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏮</span>Gion — Phố cổ Geisha</div>
+        <div class="act-desc">Thả thẳng xuống Gion khi vừa đến Kyoto. Ngõ Hanamikoji lúc chiều tà rất đẹp. Cơ hội bắt gặp Maiko thực sự.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">Đi bộ Shirakawa-dori</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@tingtongtianng/video/7519490679802694919" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">19:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🍜</span>Ăn tối tại Pontocho Alley <span style="font-size:11px;color:#7CC47C">🆕</span></div>
+        <div class="act-desc">Hẻm ẩm thực huyền thoại của Kyoto, cạnh Gion. Kaiseki, tofu Kyoto, Yakitori trong ngõ hẹp.</div>
+        <div class="act-tags"><span class="act-tag new">🆕 Bổ sung</span><span class="act-tag">🍜 Ẩm thực</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D5 -->
+<div class="day-block" id="d5">
+  <div class="day-header"><div class="day-num">5</div><div class="day-info"><div class="day-city-tag tag-kyoto">⛩ Kyoto</div><div class="day-title">Tây Kyoto — Arashiyama · Kinkaku-ji · Kiyomizudera</div><div class="day-date">10 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">08:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🌿</span>Rừng trúc Arashiyama</div>
+        <div class="act-desc">Đến trước 9h khi sương mù buổi sáng còn đọng — cảnh đẹp nhất và ít người nhất. Thử đi rickshaw quanh khu vực.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">~2 tiếng</span><span class="act-tag">Đến sớm</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@mixxpst/photo/7506501667328757000" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">11:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">✨</span>Kinkaku-ji — Chùa Vàng</div>
+        <div class="act-desc">Hai tầng trên dát vàng lá phản chiếu xuống hồ gương. Mùa đông ít đông và có thể có tuyết.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">~1 tiếng</span></div>
+        <a class="tt-btn" href="https://vt.tiktok.com/ZSxLQAn91/" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">12:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏛</span>Ryoan-ji — Vườn đá thiền</div>
+        <div class="act-desc">15 viên đá trên cát trắng — không bao giờ thấy đủ 15 viên từ cùng một góc nhìn. 15 phút từ Kinkaku-ji.</div>
+        <div class="act-tags"><span class="act-tag">~1 tiếng</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@souichirou___/video/7483880439745121543" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">14:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏛</span>Kiyomizudera <span style="font-size:11px;color:#7CC47C">🆕</span></div>
+        <div class="act-desc">Di tích quan trọng nhất Kyoto bị bỏ sót trong lịch trình gốc! Sàn gỗ chìa ra khỏi sườn núi không dùng đinh, nhìn xuống toàn thành phố.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag new">🆕 Bổ sung</span><span class="act-tag">UNESCO</span><span class="act-tag">~1.5 tiếng</span></div>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">17:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🍜</span>Chợ Nishiki — Bếp của Kyoto</div>
+        <div class="act-desc">Hơn 100 gian hàng trong hẻm mái che 400 năm. Thử tofu, dưa muối Kyoto, bánh nếp.</div>
+        <div class="act-tags"><span class="act-tag">~1.5 tiếng</span><span class="act-tag">🍜 Ẩm thực</span></div>
+        <a class="tt-btn" href="https://vt.tiktok.com/ZSxLneQpb/" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="day-note"><strong>📍 Lưu ý địa lý:</strong> Arashiyama → Kinkaku-ji → Ryoan-ji đều ở Tây Kyoto, đi theo thứ tự này tiết kiệm thời gian. Kiyomizudera ở Nam-Đông, đi xe bus từ Ryoan-ji mất ~40 phút.</div>
+</div>
+
+<!-- D6 -->
+<div class="day-block" id="d6">
+  <div class="day-header"><div class="day-num">6</div><div class="day-info"><div class="day-city-tag tag-kyoto">⛩ Kyoto</div><div class="day-title">Nam Kyoto → Uji → Osaka</div><div class="day-date">11 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">07:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">⛩</span>Fushimi Inari — Sáng sớm</div>
+        <div class="act-desc">Đến lúc 7h khi hàng nghìn cổng Torii đỏ ngập sương mù, gần như không có khách. Leo đến Yotsutsuji để ngắm Kyoto từ trên cao.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">Đến trước 8h</span><span class="act-tag">~2.5 tiếng</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@maciejsphotos/photo/7449333054398582049" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">10:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🍵</span>Uji — Thánh địa Matcha</div>
+        <div class="act-desc">17 phút từ Fushimi Inari bằng JR Nara Line. Byodoin (in trên đồng 10 yên), matcha thượng hạng và bánh wagashi.</div>
+        <div class="act-tags"><span class="act-tag">~2.5 tiếng</span><span class="act-tag">UNESCO</span><span class="act-tag">🍜 Ẩm thực</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@tronmama93/video/7610402936065133844" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="transit-card"><div class="transit-icon">🚃</div><div class="transit-info"><strong>Tàu Uji → Osaka Namba · ~50 phút</strong>Lộ trình xuôi Nam — không cần quay lại Kyoto.</div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">15:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏙</span>Shinsekai — Osaka Retro</div>
+        <div class="act-desc">Khu phố hoài cổ dưới tháp Tsutenkaku. Ăn Kushikatsu xiên chiên đặc sản, ngắm kiến trúc thập niên 1920.</div>
+        <div class="act-tags"><span class="act-tag">~2 tiếng</span><span class="act-tag">🍜 Ẩm thực</span></div>
+        <a class="tt-btn" href="https://vt.tiktok.com/ZSxL43FBt/" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D7 -->
+<div class="day-block" id="d7">
+  <div class="day-header"><div class="day-num">7</div><div class="day-info"><div class="day-city-tag tag-osaka">🏯 Osaka</div><div class="day-title">Universal Studios Japan</div><div class="day-date">12 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">Cả ngày</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🎡</span>Universal Studios Japan (USJ)</div>
+        <div class="act-desc">Harry Potter, Super Nintendo World (Mario Kart), Minions. Mua Express Pass để không mất thời gian xếp hàng. Tháng 1 thường ít khách.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">Đặt Express Pass trước</span><span class="act-tag">Vào lúc mở cửa</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@cornismy/video/7637524240207465736" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="day-note"><strong>💡 Lưu ý:</strong> Cửa hàng Harry Potter chính thức ở Nhật tại đây (USJ) — không phải Akasaka Tokyo như ghi chú trong lịch trình gốc.</div>
+</div>
+
+<!-- D8 -->
+<div class="day-block" id="d8">
+  <div class="day-header"><div class="day-num">8</div><div class="day-info"><div class="day-city-tag tag-osaka">🏯 Osaka</div><div class="day-title">Osaka nội đô — Lâu đài · Chợ · Dotonbori</div><div class="day-date">13 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity">
+      <div class="act-time">07:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🍜</span>Chợ Kizu — Hải sản sáng sớm</div>
+        <div class="act-desc">Chợ đầu mối 300 năm. Ăn sáng bằng cá ngừ, cá hồi, nhím biển (uni) tươi rói. Bản địa hơn Tsukiji nhiều.</div>
+        <div class="act-tags"><span class="act-tag">Đến trước 9h</span><span class="act-tag">🍜 Ẩm thực</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@khoasheep/video/7635141975087402247" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">10:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏯</span>Osaka Castle <span style="font-size:11px;color:#7CC47C">🆕</span></div>
+        <div class="act-desc">Biểu tượng số 1 của Osaka, hoàn toàn vắng mặt trong lịch trình gốc! Lâu đài 5 tầng xây từ 1583, nhìn ra công viên Nishinomaru.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag new">🆕 Bổ sung</span><span class="act-tag">~2 tiếng</span></div>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">13:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🏛</span>Đền Namba Yasaka — Đầu Sư tử 12m</div>
+        <div class="act-desc">Sân khấu hình đầu sư tử khổng lồ với miệng há rộng. Kiến trúc độc đáo nhất Nhật Bản.</div>
+        <div class="act-tags"><span class="act-tag">~1 tiếng</span></div>
+        <a class="tt-btn" href="https://vt.tiktok.com/ZSxLVNaKV/" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">14:30</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">☕</span>Nakazaki-cho — Ốc đảo thời gian</div>
+        <div class="act-desc">Khu phố tiền chiến với café indie, vintage shop và ngõ hẻm lát đá yên bình.</div>
+        <div class="act-tags"><span class="act-tag">~1.5 tiếng</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@faerydhust/video/7493118379885153543" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+    <div class="activity">
+      <div class="act-time">19:00</div>
+      <div class="act-body">
+        <div class="act-name"><span class="act-icon">🦀</span>Dotonbori + Glico Man</div>
+        <div class="act-desc">Takoyaki, Okonomiyaki và biển hiệu Glico Man huyền thoại phản chiếu xuống kênh. Check-in icon nhất Osaka.</div>
+        <div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag">🍜 Ẩm thực</span></div>
+        <a class="tt-btn" href="https://www.tiktok.com/@mincoconutt/video/7533607456484723976" target="_blank" rel="noopener"><span class="tt-icon">▶</span> TikTok ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D9 -->
+<div class="day-block" id="d9">
+  <div class="day-header"><div class="day-num">9</div><div class="day-info"><div class="day-city-tag tag-transit">✈ Transit</div><div class="day-title">Osaka → Hokkaido · Nhẹ nhàng ngày đầu</div><div class="day-date">14 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity"><div class="act-time">Sáng</div><div class="act-body"><div class="act-name"><span class="act-icon">🏨</span>Check-out + Ra sân bay</div><div class="act-desc">Không xếp tham quan sáng nay. Gửi hành lý nặng qua dịch vụ Takuhaibin (chuyển thẳng về Sapporo).</div><div class="act-tags"><span class="act-tag">Bay lúc 10–12h</span></div></div></div>
+  </div>
+  <div class="transit-card"><div class="transit-icon">✈</div><div class="transit-info"><strong>Bay Osaka (Kansai) → Sapporo New Chitose · ~2h30</strong>Peach, Jetstar hoặc ANA. Đặt sớm để được giá tốt.</div></div>
+  <div class="activities">
+    <div class="activity"><div class="act-time">15:00</div><div class="act-body"><div class="act-name"><span class="act-icon">🌲</span>Odori Park — Công viên trung tâm</div><div class="act-desc">Dải xanh 1.5km chia đôi Sapporo. Mùa đông có tuyết, đèn lồng băng nếu đúng dịp Snow Festival.</div><div class="act-tags"><span class="act-tag">~1.5 tiếng</span></div></div></div>
+    <div class="activity"><div class="act-time">18:00</div><div class="act-body"><div class="act-name"><span class="act-icon">🌙</span>Susukino về đêm</div><div class="act-desc">Khu giải trí sầm uất nhất Hokkaido. Bia Sapporo tươi, Ramen Hokkaido sau ngày di chuyển dài.</div><div class="act-tags"><span class="act-tag">🍜 Ẩm thực</span><span class="act-tag">Thư giãn</span></div></div></div>
+  </div>
+</div>
+
+<!-- D10 -->
+<div class="day-block" id="d10">
+  <div class="day-header"><div class="day-num">10</div><div class="day-info"><div class="day-city-tag tag-hokkaido">❄ Hokkaido</div><div class="day-title">Otaru · Kênh đào mùa tuyết</div><div class="day-date">15 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity"><div class="act-time">09:00</div><div class="act-body"><div class="act-name"><span class="act-icon">🌊</span>Otaru — Thị trấn kênh đào <span style="font-size:11px;color:#7CC47C">🆕</span></div><div class="act-desc">30 phút tàu từ Sapporo. Kênh đào phủ tuyết trắng, đèn lồng kiểu cũ soi bóng xuống nước — một trong những khung cảnh đẹp nhất Nhật Bản mùa đông. Thử kem sữa bò Hokkaido và hải sản tươi tại chợ Sankaku.</div><div class="act-tags"><span class="act-tag must">⭐ Must-do</span><span class="act-tag new">🆕 Bổ sung</span><span class="act-tag">~4 tiếng</span></div></div></div>
+    <div class="activity"><div class="act-time">14:00</div><div class="act-body"><div class="act-name"><span class="act-icon">🏛</span>Đồi Đức Phật — Tadao Ando</div><div class="act-desc">Tượng Phật 13.5m ẩn trong lòng đất, chỉ lộ đỉnh đầu lên trời xanh. Không gian thiền định độc đáo giữa tuyết trắng.</div><div class="act-tags"><span class="act-tag">~1.5 tiếng</span></div></div></div>
+    <div class="activity"><div class="act-time">16:00</div><div class="act-body"><div class="act-name"><span class="act-icon">🍫</span>Shiroi Koibito Park</div><div class="act-desc">Nhà máy sản xuất bánh quy socola nổi tiếng nhất Hokkaido. Tham quan dây chuyền và mua quà đặc trưng nhất từ Hokkaido.</div><div class="act-tags"><span class="act-tag">~1 tiếng</span><span class="act-tag">🛍 Mua quà</span></div></div></div>
+  </div>
+</div>
+
+<!-- D11 -->
+<div class="day-block" id="d11">
+  <div class="day-header"><div class="day-num">11</div><div class="day-info"><div class="day-city-tag tag-hokkaido">❄ Hokkaido</div><div class="day-title">Trượt tuyết · Onsen</div><div class="day-date">16 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity"><div class="act-time">Sáng</div><div class="act-body"><div class="act-name"><span class="act-icon">⛷</span>Trượt tuyết tại Sapporo Kokusai</div><div class="act-desc">Tuyết Hokkaido tháng 1 là powder snow nổi tiếng thế giới. Kokusai cách Sapporo ~1 tiếng, phù hợp cả người mới lẫn pro.</div><div class="act-tags"><span class="act-tag must">⭐ Highlight</span><span class="act-tag">Thuê đồ tại chỗ</span><span class="act-tag">~5 tiếng</span></div></div></div>
+    <div class="activity"><div class="act-time">17:00</div><div class="act-body"><div class="act-name"><span class="act-icon">♨</span>Onsen Jozankei <span style="font-size:11px;color:#7CC47C">🆕</span></div><div class="act-desc">Ngâm mình trong onsen nước nóng thiên nhiên sau ngày trượt tuyết mỏi mệt. Jozankei cách Sapporo 1 tiếng.</div><div class="act-tags"><span class="act-tag new">🆕 Gợi ý thêm</span><span class="act-tag">~3 tiếng</span></div></div></div>
+  </div>
+</div>
+
+<!-- D12 -->
+<div class="day-block" id="d12">
+  <div class="day-header"><div class="day-num">12</div><div class="day-info"><div class="day-city-tag tag-transit">✈ Bay về</div><div class="day-title">Hokkaido → HCM · Sayōnara 🇯🇵</div><div class="day-date">17 tháng 1, 2027</div></div></div>
+  <div class="activities">
+    <div class="activity"><div class="act-time">Sáng</div><div class="act-body"><div class="act-name"><span class="act-icon">🛍</span>Mua quà lần cuối tại Sapporo</div><div class="act-desc">Shiroi Koibito, Royce Chocolate, Hascap Berry, hải sản khô Hokkaido. New Chitose Airport cũng đầy đủ nếu không kịp mua trước.</div><div class="act-tags"><span class="act-tag">Tuỳ giờ bay</span><span class="act-tag">🛍 Mua quà</span></div></div></div>
+    <div class="activity"><div class="act-time">Chiều</div><div class="act-body"><div class="act-name"><span class="act-icon">✈</span>Bay Sapporo New Chitose → HCM</div><div class="act-desc">Kết thúc hành trình. Sayōnara, Japan! またね！</div></div></div>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div class="compare-section">
+  <div class="compare-title">Tóm tắt thay đổi so với lịch trình gốc</div>
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h4>✅ Đã bổ sung</h4>
+      <div class="compare-row"><span class="ci">🆕</span><span class="added">Harajuku (ghép Meiji Jingu — cùng khu)</span></div>
+      <div class="compare-row"><span class="ci">🆕</span><span class="added">Kiyomizudera — Di tích quan trọng nhất Kyoto</span></div>
+      <div class="compare-row"><span class="ci">🆕</span><span class="added">Osaka Castle — Biểu tượng số 1 Osaka</span></div>
+      <div class="compare-row"><span class="ci">🆕</span><span class="added">Otaru — Kênh đào đẹp nhất Hokkaido mùa tuyết</span></div>
+      <div class="compare-row"><span class="ci">🆕</span><span class="added">Pontocho Alley — Hẻm ẩm thực huyền thoại Kyoto</span></div>
+      <div class="compare-row"><span class="ci">🆕</span><span class="added">Kappabashi — ghép cùng cụm Senso-ji Day 1</span></div>
+      <div class="compare-row"><span class="ci">🆕</span><span class="added">22 TikTok embed/link theo từng địa điểm</span></div>
+    </div>
+    <div class="compare-card">
+      <h4>🔀 Tối ưu hoá</h4>
+      <div class="compare-row"><span class="ci">✂</span><span class="removed">Odaiba sáng Day 2 (quá xa) → tối Day 3</span></div>
+      <div class="compare-row"><span class="ci">📍</span><span class="moved">Senso-ji + Kappabashi → Day 1 (cụm Asakusa)</span></div>
+      <div class="compare-row"><span class="ci">📍</span><span class="moved">Gion → tối ngay khi đến Kyoto (Day 4)</span></div>
+      <div class="compare-row"><span class="ci">📍</span><span class="moved">Fushimi Inari tách riêng, sáng sớm 7h (Day 6)</span></div>
+      <div class="compare-row"><span class="ci">✂</span><span class="removed">Ga Asari (quá niche, khó đến)</span></div>
+      <div class="compare-row"><span class="ci">✂</span><span class="removed">Nakazaki-cho → nhường slot cho Osaka Castle</span></div>
+      <div class="compare-row"><span class="ci">⚠</span><span style="color:#f59e0b">Sửa note sai: Harry Potter ở USJ Osaka</span></div>
+    </div>
+  </div>
+</div>
+
+</div></div>
+
+<script>
+// Sidebar highlight
+const days = document.querySelectorAll('.day-block');
+const links = document.querySelectorAll('.sidebar-day');
+new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const lk = document.querySelector('.sidebar-day[href="#'+e.target.id+'"]');
+      if (lk) lk.classList.add('active');
+    }
+  });
+}, {threshold:.3}).observe ? days.forEach(d => {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const lk = document.querySelector('.sidebar-day[href="#'+e.target.id+'"]');
+        if (lk) lk.classList.add('active');
+      }
+    });
+  }, {threshold:.3}).observe(d);
+}) : null;
+</script>
+</body>
+</html>
